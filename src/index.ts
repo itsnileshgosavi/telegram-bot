@@ -1,10 +1,17 @@
-import { Bot, webhookCallback } from "grammy"; // Since we're building that bot
+import { Bot, webhookCallback } from "grammy";
 import express, { type Request, type Response } from "express";
+import dotenv from "dotenv";
+import ogs from "open-graph-scraper";
+
+dotenv.config();
 
 const app = express();
 app.use(express.json());
 
-const bot = new Bot("7340564291:AAHH-TYoFTxYpSQI7DFpC3iQEbZGDlXILf0");
+const token = process.env.BOT_TOKEN;
+if (!token) throw new Error("Bot token missing please add it to env file");
+
+const bot = new Bot(token);
 
 bot.command("start", (ctx) => ctx.reply("System Online. Typescript is Alpha."));
 bot.command("test", (ctx) => ctx.reply("Test is Successfull."));
@@ -69,9 +76,7 @@ app.post("/send-message", async (req: Request, res: Response) => {
 
 // Create the webhook endpoint
 // Use a secret path so random people can't spam your endpoint
-app.post(`/bot/supersecretewebhookpath`, webhookCallback(bot, "express"));
-
-import ogs from "open-graph-scraper";
+app.post(`/bot/${process.env.SECRET_ROUTE}`, webhookCallback(bot, "express"));
 
 app.post("/send-product", async (req, res) => {
   const {
